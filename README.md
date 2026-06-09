@@ -1,154 +1,167 @@
-# Lab 5 V4 - Dockerized Multi-Model AI Inference Service for AIoT
-
-Lab 5 V4 đóng gói một AI inference service có nhiều loại input: telemetry JSON và ảnh upload. Project dùng FastAPI, Docker, Docker Compose và một model ảnh nhẹ ONNX để minh họa quá trình đưa model vào service triển khai.
-
-## 1. Mục tiêu project
-
-- Chạy AI service local trước khi dùng Docker.
-- Test endpoint sensor: `/detect-anomaly`, `/forecast`, `/predict-risk`.
-- Test endpoint ảnh: `/classify-image`, `/classify-image-annotated`.
-- Test giao diện upload ảnh: `/classify-image-demo`.
-- Build Docker image và chạy container.
-- Quan sát Docker Desktop Images, Containers, Logs.
-- So sánh chạy local và chạy bằng Docker.
-
-## 2. Model ảnh
-
-Project dùng **SqueezeNet ONNX pretrained ImageNet-1K** để demo phân loại ảnh 1000 class. Đây là model nhẹ, phù hợp chạy CPU và tải nhanh trong lớp học.
-
-Model không được nhúng sẵn trong zip để giữ dung lượng nhỏ. Tải model bằng lệnh:
-
-```bash
-python scripts/download_vision_model.py
-```
-
-Sau khi tải, cần có:
-
-```text
-models/vision/squeezenet1.1-7.onnx
-models/vision/imagenet_classes.txt
-```
-
-## 3. Cấu trúc project
-
-```text
-app/                 FastAPI application
-models/vision/       ONNX model và class labels
-sample_images/       Ảnh mẫu để test upload
-sample_requests/     JSON mẫu để gọi API sensor
-outputs/             Log inference
-scripts/             Script tải model và smoke test
-docs/                Tài liệu chạy, quan sát, Docker, model format
-Dockerfile           Công thức build image
-docker-compose.yml   Cấu hình chạy service bằng Compose
-RUN_GUIDE.md         Hướng dẫn chạy nhanh
-```
-
-## 4. Chạy local
-
-```bash
+Lab 5 v4 - Dockerized Multi-Model AI Inference Service for AIoT
+1. Giới thiệu
+Dự án này là bài thực hành Lab 5 thuộc học phần Triển khai, phát triển ứng dụng AI và IoT.
+Mục tiêu của bài lab là xây dựng và triển khai một AI Inference Service có khả năng xử lý dữ liệu cảm biến và ảnh, sau đó đóng gói hệ thống bằng Docker để chạy ổn định hơn trên nhiều môi trường khác nhau.
+Lab 5 không tập trung vào việc train lại model, mà tập trung vào quá trình triển khai model đã có thành một service hoàn chỉnh.
+________________________________________
+2. Mục tiêu bài lab
+Sau khi hoàn thành bài lab, sinh viên có thể:
+•	Phân biệt được train model và inference model.
+•	Chạy được AI service bằng FastAPI.
+•	Kiểm tra API thông qua /health và /docs.
+•	Upload ảnh để phân loại bằng model AI.
+•	Quan sát kết quả top-k class, confidence và inference time.
+•	Ghi log kết quả inference vào thư mục outputs.
+•	Đóng gói ứng dụng bằng Docker.
+•	Build Docker image và chạy Docker container.
+•	Hiểu port mapping, volume, image, container và Docker Compose.
+•	So sánh sự khác nhau giữa chạy local bằng Python và chạy bằng Docker.
+________________________________________
+3. Công nghệ sử dụng
+Dự án sử dụng các công nghệ chính:
+•	Python
+•	FastAPI
+•	Uvicorn
+•	ONNX Runtime
+•	Pillow
+•	NumPy
+•	Docker
+•	Docker Compose
+________________________________________
+4. Cấu trúc thư mục
+lab5_dockerized_multimodel_aiot_inference_service_v4/
+│
+├── app/
+│   └── main.py
+│
+├── models/
+│   └── vision/
+│
+├── outputs/
+│
+├── scripts/
+│   └── download_vision_model.py
+│
+├── sample_images/
+│
+├── sample_requests/
+│
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+________________________________________
+5. Các endpoint chính
+Endpoint	Chức năng
+/health	Kiểm tra trạng thái service
+/docs	Giao diện Swagger UI để test API
+/model-info	Xem thông tin model
+/detect-anomaly	Phát hiện bất thường dữ liệu IoT
+/forecast	Dự báo dữ liệu cảm biến
+/predict-risk	Dự đoán mức rủi ro và khuyến nghị
+/vision/model-info	Xem thông tin model ảnh
+/classify-image	Phân loại ảnh và trả JSON
+/classify-image-annotated	Trả ảnh đã gắn nhãn dự đoán
+/classify-image-demo	Giao diện upload ảnh để kiểm thử
+________________________________________
+6. Cách chạy local bằng Python
+Bước 1: Mở terminal trong thư mục project
+D:
+cd "D:\CNTT 1701\HOCKI3\IOT\LAB5\lab5_dockerized_multimodel_aiot_inference_service_v4"
+Bước 2: Tạo môi trường ảo
 python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/download_vision_model.py
-uvicorn app.main:app --reload
-```
-
-Windows PowerShell:
-
-```powershell
-python -m venv .venv
+Bước 3: Kích hoạt môi trường ảo
 .venv\Scripts\activate
+Bước 4: Cài thư viện
 pip install -r requirements.txt
-python scripts/download_vision_model.py
+Bước 5: Tải model ảnh
+python scripts\download_vision_model.py
+Bước 6: Chạy FastAPI
 uvicorn app.main:app --reload
-```
-
-Mở:
-
-```text
+Sau khi chạy thành công, mở trình duyệt:
+http://127.0.0.1:8000
+________________________________________
+7. Kiểm tra service
+Mở các đường dẫn sau:
+http://127.0.0.1:8000/health
+Dùng để kiểm tra service có hoạt động hay không.
+http://127.0.0.1:8000/docs
+Dùng để test API bằng Swagger UI.
+http://127.0.0.1:8000/classify-image-demo
+Dùng để upload ảnh và xem kết quả phân loại.
+________________________________________
+8. Đóng gói bằng Docker
+Bước 1: Build Docker image
+docker build -t lab5-aiot-inference:v4 .
+Bước 2: Kiểm tra image
+docker images
+Cần thấy image:
+lab5-aiot-inference    v4
+Bước 3: Chạy container
+docker run --rm --name lab5-aiot-api -p 8000:8000 -v "%cd%\outputs:/app/outputs" -v "%cd%\models\vision:/app/models/vision" lab5-aiot-inference:v4
+Sau đó mở trình duyệt:
 http://127.0.0.1:8000/health
 http://127.0.0.1:8000/docs
 http://127.0.0.1:8000/classify-image-demo
-```
-
-## 5. Build và chạy Docker
-
-```bash
-docker build -t lab5-aiot-inference:v4 .
-docker run --rm --name lab5-aiot-api -p 8000:8000 \
-  -v $(pwd)/outputs:/app/outputs \
-  -v $(pwd)/models/vision:/app/models/vision \
-  lab5-aiot-inference:v4
-```
-
-Windows PowerShell:
-
-```powershell
-docker run --rm --name lab5-aiot-api -p 8000:8000 `
-  -v ${PWD}/outputs:/app/outputs `
-  -v ${PWD}/models/vision:/app/models/vision `
-  lab5-aiot-inference:v4
-```
-
-## 6. Chạy bằng Docker Compose
-
-```bash
+________________________________________
+9. Chạy bằng Docker Compose
+Ngoài cách dùng docker run, có thể chạy bằng Docker Compose:
 docker compose up --build
-```
-
-Dừng service:
-
-```bash
+Xem trạng thái container:
+docker compose ps
+Xem logs:
+docker compose logs -f
+Dừng hệ thống:
 docker compose down
-```
+________________________________________
+10. Ý nghĩa của Docker trong bài lab
+Docker giúp đóng gói toàn bộ hệ thống gồm:
+•	Source code
+•	Thư viện Python
+•	Model AI
+•	Cấu hình chạy FastAPI
+•	Thư mục ghi log
+Khi không dùng Docker, hệ thống phụ thuộc vào môi trường máy cá nhân như Python, thư viện, đường dẫn model và phiên bản package. Khi dùng Docker, môi trường chạy được đóng gói trong image, giúp hệ thống dễ chạy lại, dễ chia sẻ và gần với môi trường triển khai thực tế hơn.
+Docker không làm model AI chính xác hơn, nhưng giúp hệ thống chạy ổn định hơn và giảm lỗi môi trường khi chuyển sang máy khác.
+________________________________________
+11. So sánh chạy local và chạy bằng Docker
+Tiêu chí	Chạy local bằng Python	Chạy bằng Docker
+Môi trường	Phụ thuộc máy cá nhân	Đóng gói trong image
+Cài thư viện	Cài bằng pip	Cài trong Docker image
+Chạy API	Uvicorn chạy trực tiếp	Uvicorn chạy trong container
+Đường dẫn	Theo máy thật	Theo đường dẫn trong container
+Port	Dùng trực tiếp port 8000	Cần map port 8000:8000
+Log	Ghi vào thư mục local	Cần volume để lưu log
+Chia sẻ	Dễ lỗi khi chuyển máy	Dễ chạy lại hơn
+Triển khai thực tế	Thấp hơn	Gần thực tế hơn
+________________________________________
+12. Liên hệ với Lab 3 và Lab 4
+Lab 5 có liên hệ trực tiếp với Lab 3 và Lab 4.
+•	Lab 3 tập trung vào phát hiện bất thường dữ liệu IoT.
+•	Lab 4 tập trung vào dự báo dữ liệu cảm biến.
+•	Lab 5 đưa các chức năng đó thành service có API, log, Docker image và container.
+Cụ thể:
+Lab	Nội dung	Ánh xạ trong Lab 5
+Lab 3	Phát hiện bất thường	Endpoint /detect-anomaly
+Lab 4	Dự báo tương lai	Endpoint /forecast
+Lab 5	Triển khai service	FastAPI, Docker, logs, container
+________________________________________
+13. Kết quả đạt được
+Sau khi hoàn thành bài lab, hệ thống có thể:
+•	Chạy API local bằng FastAPI.
+•	Kiểm tra trạng thái qua /health.
+•	Test API qua Swagger UI /docs.
+•	Upload ảnh và nhận kết quả phân loại.
+•	Ghi log kết quả inference.
+•	Build Docker image.
+•	Chạy Docker container.
+•	Chạy hệ thống bằng Docker Compose.
+•	So sánh được chạy local và chạy Docker.
+________________________________________
+14. Minh chứng cần nộp
+<img width="1920" height="907" alt="image" src="https://github.com/user-attachments/assets/0c50aadc-0329-4f89-9c9e-cb718c648d7b" />
 
-## 7. Hướng dẫn quan sát kết quả
+<img width="1888" height="886" alt="image" src="https://github.com/user-attachments/assets/58892ea2-5d37-4bca-9849-648d5e90555d" />
 
-Đọc trước file:
 
-```text
-docs/HUONG_DAN_CHAY_VA_QUAN_SAT.md
-```
 
-File này giải thích rõ:
-
-- Chạy lệnh nào.
-- Sau khi chạy cần nhìn ở đâu.
-- Kết quả đúng trông như thế nào.
-- Kết quả đó có ý nghĩa gì trong hệ thống AIoT.
-
-## 8. Tài liệu bổ sung
-
-```text
-docs/DUONG_DI_MODEL_TRONG_THUC_TE.md
-docs/docker_environment_comparison.md
-docs/docker_desktop_gui_beginner.md
-docs/docker_ubuntu_engine_beginner.md
-docs/submission_checklist_v4.md
-docs/model_formats_for_students.md
-```
-
-## 9. Smoke test local
-
-```bash
-python scripts/smoke_test_local.py
-```
-
-Kết quả mong đợi:
-
-```text
-LOCAL_PIPELINE_TEST_PASS
-```
-
-## 10. Sản phẩm cần nộp
-
-- Ảnh `/health` local.
-- Ảnh `/classify-image-demo` local sau khi upload ảnh.
-- Ảnh Docker Desktop Images.
-- Ảnh Docker Desktop Containers Running.
-- Ảnh Docker Desktop Logs.
-- Ảnh Swagger `/docs` khi chạy container.
-- Ảnh `/classify-image-demo` khi chạy container.
-- File log trong `outputs/`.
-- Bảng so sánh chạy local và Docker.
