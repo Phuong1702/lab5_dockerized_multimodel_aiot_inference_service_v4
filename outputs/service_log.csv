@@ -1,0 +1,8 @@
+timestamp_utc,endpoint,target,status,summary
+2026-06-09T02:29:56.956975+00:00,/detect-anomaly,temperature,ok,NORMAL
+2026-06-09T02:30:03.207438+00:00,/forecast,co2,ok,0.0
+2026-06-09T02:30:12.683316+00:00,/predict-risk,co2,ok,NORMAL
+2026-06-09T04:22:49.471724+00:00,/detect-anomaly,temperature,ok,NORMAL
+2026-06-09T04:22:50.469065+00:00,/detect-anomaly,temperature,ok,NORMAL
+2026-06-09T04:22:56.322312+00:00,/forecast,co2,ok,0.0
+2026-06-09T04:23:01.638553+00:00,/predict-risk,co2,ok,NORMAL

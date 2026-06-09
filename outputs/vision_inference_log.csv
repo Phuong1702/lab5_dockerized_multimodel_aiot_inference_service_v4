@@ -1,0 +1,5 @@
+timestamp_utc,endpoint,filename,content_type,status,top1_class,top1_confidence,inference_time_ms
+2026-06-09T04:32:16.662871+00:00,/classify-image,pngtree-chair-png-image_5648914.jpg,image/jpeg,ok,folding chair,0.410463,98.425
+2026-06-09T04:32:18.218230+00:00,/classify-image,pngtree-chair-png-image_5648914.jpg,image/jpeg,ok,folding chair,0.410463,22.833
+2026-06-09T04:35:51.011087+00:00,/classify-image,pngtree-chair-png-image_5648914.jpg,image/jpeg,ok,folding chair,0.410463,119.26
+2026-06-09T04:50:57.442138+00:00,/classify-image,pngtree-chair-png-image_5648914.jpg,image/jpeg,ok,folding chair,0.410463,71.962
